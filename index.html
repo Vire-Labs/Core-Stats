@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Core Stat | System</title>
+    <style>
+        body {
+            margin: 0; background: #050505; color: white;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            height: 100vh; overflow: hidden;
+        }
+
+        .battery-container {
+            width: 100px; height: 200px;
+            border: 4px solid rgba(255,255,255,0.2);
+            border-radius: 30px; position: relative;
+            animation: float 4s ease-in-out infinite;
+            display: flex; align-items: flex-end; padding: 5px;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .level {
+            width: 100%; border-radius: 20px;
+            transition: height 0.5s ease, background 0.5s ease;
+        }
+
+        .text { margin-top: 40px; font-weight: 200; letter-spacing: 5px; opacity: 0.8; font-size: 1.2em; }
+        
+        .footer { 
+            position: absolute; bottom: 30px; 
+            opacity: 0.3; font-size: 0.7em; letter-spacing: 2px; text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="battery-container">
+        <div id="level" class="level" style="height: 0%; background: #4cd964;"></div>
+    </div>
+    
+    <div id="percentage" class="text">--%</div>
+
+    <div class="footer">created by vire labs</div>
+
+    <script>
+        async function initBattery() {
+            try {
+                const battery = await navigator.getBattery();
+                
+                function update() {
+                    const level = battery.level * 100;
+                    const levelEl = document.getElementById('level');
+                    levelEl.style.height = level + "%";
+                    document.getElementById('percentage').innerText = Math.round(level) + "%";
+                    
+                    if (level < 20) levelEl.style.background = "#ff3b30";
+                    else if (level < 50) levelEl.style.background = "#ffcc00";
+                    else levelEl.style.background = "#4cd964";
+                }
+
+                battery.addEventListener('levelchange', update);
+                update();
+            } catch (e) {
+                document.getElementById('percentage').innerText = "N/A";
+            }
+        }
+
+        initBattery();
+    </script>
+</body>
+</html>
